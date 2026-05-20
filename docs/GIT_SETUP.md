@@ -7,10 +7,10 @@ Use this repo only with **Aksa's GitHub account** (`2025759`).
 ```powershell
 cd "c:\Users\Lenovo\Desktop\Facul\AksaCADevFunAlgoCons"
 git config user.name "Aksa Duarte Ramos"
-git config user.email "YOUR_AKSA_GITHUB_EMAIL"
+git config user.email "2025759@users.noreply.github.com"
 ```
 
-Replace the email with the address linked to https://github.com/2025759
+(Or use the email linked to https://github.com/2025759)
 
 ## Push and pick the right account
 
