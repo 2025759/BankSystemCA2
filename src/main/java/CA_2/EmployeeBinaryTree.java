@@ -4,19 +4,12 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Queue;
 
-/**
- * Binary tree for bank employee hierarchy.
- * Level-order insertion and BFS search (from original Management class logic).
- */
+/** Binary tree — level-order insert and display. */
 public class EmployeeBinaryTree {
 
     public static final int MINIMUM_RECORDS = 20;
 
     private TreeNode root;
-
-    public EmployeeBinaryTree() {
-        this.root = null;
-    }
 
     public void buildFromRecords(ArrayList<ApplicantRecord> records) {
         root = null;
@@ -25,9 +18,8 @@ public class EmployeeBinaryTree {
         }
     }
 
-    public void insertLevelOrder(ApplicantRecord record) {
+    private void insertLevelOrder(ApplicantRecord record) {
         TreeNode newNode = new TreeNode(record);
-
         if (root == null) {
             root = newNode;
             return;
@@ -38,7 +30,6 @@ public class EmployeeBinaryTree {
 
         while (!queue.isEmpty()) {
             TreeNode current = queue.poll();
-
             if (current.getLeft() == null) {
                 current.setLeft(newNode);
                 return;
@@ -47,14 +38,9 @@ public class EmployeeBinaryTree {
                 current.setRight(newNode);
                 return;
             }
-
             queue.add(current.getLeft());
             queue.add(current.getRight());
         }
-    }
-
-    public TreeNode getRoot() {
-        return root;
     }
 
     public boolean isEmpty() {
@@ -73,16 +59,14 @@ public class EmployeeBinaryTree {
     }
 
     public int getHeight() {
-        return calculateHeight(root);
+        return height(root);
     }
 
-    private int calculateHeight(TreeNode node) {
+    private int height(TreeNode node) {
         if (node == null) {
             return 0;
         }
-        int leftHeight = calculateHeight(node.getLeft());
-        int rightHeight = calculateHeight(node.getRight());
-        return 1 + Math.max(leftHeight, rightHeight);
+        return 1 + Math.max(height(node.getLeft()), height(node.getRight()));
     }
 
     public void displayLevelOrderTraversal() {
@@ -91,23 +75,16 @@ public class EmployeeBinaryTree {
             return;
         }
 
-        System.out.println("Level-order traversal:");
-        System.out.println("------------------------------------------");
-
         Queue<TreeNode> queue = new LinkedList<>();
         queue.add(root);
-        int position = 1;
+        int n = 1;
 
         while (!queue.isEmpty()) {
             TreeNode current = queue.poll();
-            ApplicantRecord record = current.getData();
-
-            System.out.println(position + ". " + record.getFullName()
-                    + " | Manager Type: " + record.getJobTitle()
-                    + " | Department: " + record.getDepartment());
-
-            position++;
-
+            ApplicantRecord r = current.getData();
+            System.out.println(n + ". " + r.getFullName()
+                    + " | " + r.getJobTitle() + " | " + r.getDepartment());
+            n++;
             if (current.getLeft() != null) {
                 queue.add(current.getLeft());
             }
@@ -115,31 +92,5 @@ public class EmployeeBinaryTree {
                 queue.add(current.getRight());
             }
         }
-
-        System.out.println("------------------------------------------");
-    }
-
-    /** Search the binary tree by employee first name (BFS). */
-    public ApplicantRecord searchByFirstName(String name) {
-        if (root == null || name == null) {
-            return null;
-        }
-
-        Queue<TreeNode> queue = new LinkedList<>();
-        queue.add(root);
-
-        while (!queue.isEmpty()) {
-            TreeNode node = queue.poll();
-            if (node.getData().getFirstName().equalsIgnoreCase(name.trim())) {
-                return node.getData();
-            }
-            if (node.getLeft() != null) {
-                queue.add(node.getLeft());
-            }
-            if (node.getRight() != null) {
-                queue.add(node.getRight());
-            }
-        }
-        return null;
     }
 }

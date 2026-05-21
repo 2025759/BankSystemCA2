@@ -5,244 +5,194 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * Integrates all menu options and coordinates data, algorithms, and the binary tree.
- */
+/** Runs each menu option. */
 public class ApplicationController {
 
     private final Scanner scanner;
+    private final ArrayList<ApplicantRecord> addedThisSession = new ArrayList<>();
 
     public ApplicationController(Scanner scanner) {
         this.scanner = scanner;
     }
 
-    public void printWelcome() {
-        System.out.println("==================================================");
-        System.out.println("  Bank Employee Management System");
-        System.out.println("  CCT HDip - CA_2 | Student 2025759");
-        System.out.println("==================================================");
-        System.out.println();
-    }
-
-    public boolean processMenuChoice(MenuOption option) {
+    public boolean handle(MenuOption option) {
         switch (option) {
             case READ_FILE:
-                handleReadFile();
+                readFile();
                 break;
             case SORT_LIST:
-                handleSortList();
+                sortList();
                 break;
             case SEARCH_LIST:
-                handleSearchList();
+                searchList();
                 break;
             case ADD_EMPLOYEE:
-                handleAddEmployee();
+                addEmployee();
                 break;
             case CREATE_BINARY_TREE:
-                handleCreateBinaryTree();
+                createTree();
                 break;
             case DISPLAY_BINARY_TREE:
-                handleDisplayBinaryTree();
+                displayTree();
                 break;
             case EXIT:
                 return false;
             default:
-                System.out.println("Unknown option.");
+                break;
         }
         return true;
     }
 
-    public void printSystemStatus() {
-        if (EmployeeDataStore.isEmpty()) {
-            System.out.println("[Status] No employee data loaded. Start with option 1.");
-            return;
-        }
-        String sortedText = EmployeeDataStore.isSorted() ? "Yes" : "No (run option 2)";
-        String treeText = EmployeeDataStore.hasTree() ? "Built" : "Not built (option 5)";
-        System.out.println("[Status] Records: " + EmployeeDataStore.getCount()
-                + " | Sorted: " + sortedText
-                + " | Tree: " + treeText);
-    }
-
-    private void handleReadFile() {
-        System.out.println();
-        System.out.print("Please enter the filename to read (or press Enter for Applicants_Form.txt): ");
-        String filename = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
-
+    private void readFile() {
+        System.out.print("Please enter the filename to read: ");
+        String filename = scanner.nextLine().trim();
         if (filename.isEmpty()) {
             filename = "Applicants_Form.txt";
         }
-
         if (!InputValidator.isValidFileName(filename)) {
-            System.out.println("Invalid file name. Use only the file name (e.g. Applicants_Form.txt).");
+            System.out.println("Invalid file name.");
             return;
         }
-
-        System.out.println("Reading file: " + filename);
 
         try {
             List<ApplicantRecord> loaded = FileHandler.readApplicantsFile(filename);
             EmployeeDataStore.setRecords(loaded);
-            EmployeeTypeRegistry.buildFromRecords(loaded);
-            clearTree("New file loaded.");
-            System.out.println("File read successfully.");
-            System.out.println("Records loaded: " + EmployeeDataStore.getCount());
-            EmployeeTypeRegistry.displayEmploymentSummary(5);
+            EmployeeDataStore.clearTree();
+            System.out.println("File read successfully");
+            System.out.println("Records loaded: " + loaded.size());
         } catch (IOException e) {
-            clearAllData();
-            System.out.println("Could not read file: " + e.getMessage());
+            EmployeeDataStore.clear();
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
-    private void handleSortList() {
-        if (!checkDataLoaded()) {
+    private void sortList() {
+        if (!requireData()) {
             return;
         }
-        System.out.println();
-        System.out.println("SORT selected.");
+        System.out.println("SORT selected");
 
-        try {
-            ArrayList<ApplicantRecord> sorted = RecursiveMergeSort.sortByFullName(EmployeeDataStore.getRecords());
-            EmployeeDataStore.setRecords(sorted);
-            EmployeeDataStore.markSorted();
+        ArrayList<ApplicantRecord> sorted = RecursiveMergeSort.sortByFullName(EmployeeDataStore.getRecords());
+        EmployeeDataStore.setRecords(sorted);
+        EmployeeDataStore.markSorted();
 
-            int limit = Math.min(RecursiveMergeSort.getDisplayLimit(), sorted.size());
-            System.out.println();
-            System.out.println("First " + limit + " names (alphabetical order):");
-            System.out.println("------------------------------------------");
-
-            for (int i = 0; i < limit; i++) {
-                System.out.println((i + 1) + ". " + sorted.get(i).getFullName());
-            }
-
-            System.out.println("------------------------------------------");
-            System.out.println("Total records sorted: " + sorted.size());
-            System.out.println("List is ready for binary search (option 3).");
-        } catch (Exception e) {
-            System.out.println("Sort failed: " + e.getMessage());
+        int limit = Math.min(20, sorted.size());
+        for (int i = 0; i < limit; i++) {
+            System.out.println((i + 1) + ". " + sorted.get(i).getFullName());
         }
     }
 
-    private void handleSearchList() {
-        if (!checkDataLoaded()) {
+    private void searchList() {
+        if (!requireData()) {
             return;
         }
-        System.out.println();
-        System.out.println("SEARCH selected.");
+        System.out.println("SEARCH selected");
 
-        String searchName = InputValidator.readNonEmptyLine(scanner, "Enter name to search: ");
-        if (searchName.isEmpty()) {
-            System.out.println("Search cancelled.");
-            return;
-        }
-
-        if (!InputValidator.isValidPersonName(searchName)) {
-            System.out.println("Invalid name format. Use letters and spaces only.");
+        String name = InputValidator.readLine(scanner, "Enter name to search: ");
+        if (!InputValidator.isValidPersonName(name)) {
+            System.out.println("Invalid name.");
             return;
         }
 
-        try {
-            ensureSortedForSearch();
-            ArrayList<ApplicantRecord> records = EmployeeDataStore.getRecords();
-            ApplicantRecord found = BinarySearch.searchByName(records, searchName);
-
-            System.out.println();
-            if (found != null) {
-                System.out.println("Employee found:");
-                System.out.println("  Name: " + found.getFullName());
-                System.out.println("  Manager Type: " + found.getJobTitle());
-                System.out.println("  Department: " + found.getDepartment());
-            } else {
-                System.out.println("No employee found with name: " + searchName);
-                System.out.println("Check spelling and use the full name (e.g. Jessica Lee).");
-            }
-        } catch (Exception e) {
-            System.out.println("Search failed: " + e.getMessage());
-        }
-    }
-
-    private void handleAddEmployee() {
-        System.out.println();
-        System.out.println("ADD RECORDS selected.");
-        EmployeeInputHandler.addEmployee(scanner);
-        EmployeeInputHandler.displayNewlyAddedRecords();
-        clearTree("Employee list changed. Create the tree again (option 5).");
-    }
-
-    private void handleCreateBinaryTree() {
-        if (!checkDataLoaded()) {
-            return;
-        }
-        System.out.println();
-        System.out.println("Create Binary Tree selected.");
-
-        int recordCount = EmployeeDataStore.getCount();
-        if (recordCount < EmployeeBinaryTree.MINIMUM_RECORDS) {
-            System.out.println("At least " + EmployeeBinaryTree.MINIMUM_RECORDS
-                    + " records are required. Currently loaded: " + recordCount);
-            return;
-        }
-
-        try {
-            EmployeeBinaryTree tree = new EmployeeBinaryTree();
-            tree.buildFromRecords(EmployeeDataStore.getRecords());
-            EmployeeDataStore.setTree(tree);
-
-            System.out.println();
-            System.out.println("Employee hierarchy binary tree created successfully.");
-            System.out.println("Insertion method: level-order (breadth-first).");
-            System.out.println("Total nodes inserted: " + tree.getNodeCount());
-            System.out.println("Use option 6 to view traversal, height, and node count.");
-        } catch (Exception e) {
-            EmployeeDataStore.clearTree();
-            System.out.println("Could not create tree: " + e.getMessage());
-        }
-    }
-
-    private void handleDisplayBinaryTree() {
-        System.out.println();
-        System.out.println("Display Binary Tree selected.");
-
-        if (!EmployeeDataStore.hasTree()) {
-            System.out.println("Please create the binary tree first (option 5).");
-            return;
-        }
-
-        try {
-            EmployeeBinaryTree tree = EmployeeDataStore.getTree();
-            System.out.println();
-            tree.displayLevelOrderTraversal();
-            System.out.println("Tree height: " + tree.getHeight());
-            System.out.println("Total node count: " + tree.getNodeCount());
-        } catch (Exception e) {
-            System.out.println("Could not display tree: " + e.getMessage());
-        }
-    }
-
-    private void ensureSortedForSearch() {
         if (!EmployeeDataStore.isSorted()) {
-            System.out.println("Sorting list before search...");
             ArrayList<ApplicantRecord> sorted = RecursiveMergeSort.sortByFullName(EmployeeDataStore.getRecords());
             EmployeeDataStore.setRecords(sorted);
             EmployeeDataStore.markSorted();
         }
+
+        ApplicantRecord found = BinarySearch.searchByName(EmployeeDataStore.getRecords(), name);
+        if (found == null) {
+            System.out.println("Employee not found.");
+            return;
+        }
+
+        System.out.println("Name: " + found.getFullName());
+        System.out.println("Manager Type: " + found.getJobTitle());
+        System.out.println("Department: " + found.getDepartment());
     }
 
-    private void clearTree(String message) {
-        if (EmployeeDataStore.hasTree()) {
-            EmployeeDataStore.clearTree();
-            System.out.println(message);
+    private void addEmployee() {
+        String fullName = InputValidator.readLine(scanner, "Please input the employee name: ");
+        if (!InputValidator.isValidFullName(fullName)) {
+            System.out.println("Enter first and last name (e.g. John Smith).");
+            return;
+        }
+
+        ManagerType.printOptions();
+        int managerCode = InputValidator.readInt(scanner, 1, 3);
+        ManagerType managerType = ManagerType.fromCode(managerCode);
+        if (managerType == null) {
+            return;
+        }
+
+        DepartmentType.printOptions();
+        int deptCode = InputValidator.readInt(scanner, 1, 3);
+        DepartmentType deptType = DepartmentType.fromCode(deptCode);
+        if (deptType == null) {
+            return;
+        }
+
+        String[] parts = fullName.split("\\s+", 2);
+        ApplicantRecord record = new ApplicantRecord(
+                parts[0], parts[1], "", "n/a", 0.0,
+                deptType.getLabel(), "", managerType.getLabel(), "Bank");
+
+        EmployeeDataStore.addRecord(record);
+        addedThisSession.add(record);
+        EmployeeDataStore.clearTree();
+
+        Employee employee = OrganizationFactory.createEmployeeFromRecord(record);
+        Manager manager = OrganizationFactory.createManager(managerType);
+        Department department = OrganizationFactory.createDepartment(deptType);
+
+        System.out.println("\"" + fullName + "\" has been added as \""
+                + managerType.getLabel() + "\" to \"" + deptType.getLabel() + "\" successfully!");
+        System.out.println(manager.describeRole());
+        System.out.println("Department " + department.getDepartmentCode()
+                + " | " + employee.getEmploymentType());
+
+        showAddedRecords();
+    }
+
+    private void showAddedRecords() {
+        if (addedThisSession.isEmpty()) {
+            return;
+        }
+        System.out.println("New records this session:");
+        for (ApplicantRecord r : addedThisSession) {
+            System.out.println("  " + r.getFullName() + " | " + r.getJobTitle() + " | " + r.getDepartment());
         }
     }
 
-    private void clearAllData() {
-        EmployeeDataStore.clear();
-        EmployeeTypeRegistry.clear();
+    private void createTree() {
+        if (!requireData()) {
+            return;
+        }
+        if (EmployeeDataStore.getCount() < EmployeeBinaryTree.MINIMUM_RECORDS) {
+            System.out.println("Need at least " + EmployeeBinaryTree.MINIMUM_RECORDS + " records.");
+            return;
+        }
+
+        EmployeeBinaryTree tree = new EmployeeBinaryTree();
+        tree.buildFromRecords(EmployeeDataStore.getRecords());
+        EmployeeDataStore.setTree(tree);
+        System.out.println("Binary tree created. Nodes: " + tree.getNodeCount());
     }
 
-    private boolean checkDataLoaded() {
+    private void displayTree() {
+        if (!EmployeeDataStore.hasTree()) {
+            System.out.println("Create the tree first (option 5).");
+            return;
+        }
+        EmployeeBinaryTree tree = EmployeeDataStore.getTree();
+        tree.displayLevelOrderTraversal();
+        System.out.println("Tree height: " + tree.getHeight());
+        System.out.println("Total node count: " + tree.getNodeCount());
+    }
+
+    private boolean requireData() {
         if (EmployeeDataStore.isEmpty()) {
-            System.out.println("Please read the file first (option 1).");
+            System.out.println("Read the file first (option 1).");
             return false;
         }
         return true;
