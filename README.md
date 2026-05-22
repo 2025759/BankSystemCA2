@@ -1,44 +1,32 @@
-# Bank Employee Management System (BankSystemCA2)
+# BankSystemCA2
 
-CCT College Dublin — HDip in Computing  
-Assignment: System Modelling & Build · Package `CA_2`  
-Student: **2025759**
+CCT HDip — **Student 2025759** | Package `CA_2` | Organisation: **Bank**
 
-GitHub: https://github.com/2025759/BankSystemCA2
+https://github.com/2025759/BankSystemCA2
 
-## Run
+## Run (NetBeans)
 
-**NetBeans:** open as Maven project → run `CA_2.Main`
+Open this folder as a Maven project → Run **`CA_2.Main`**
 
-**Terminal:**
+## Menu
 
-```bash
-mvn compile exec:java
-```
+1. Read `Applicants_Form.txt`
+2. SORT (merge sort, first 20 names)
+3. SEARCH (binary search by name)
+4. ADD RECORDS
+5. Create Binary Tree (level-order, min 20 records)
+6. Display Binary Tree
+7. EXIT
 
-## Console menu
+## Main classes (simple layout)
 
-| # | Action |
-|---|--------|
-| 1 | Read `Applicants_Form.txt` |
-| 2 | Sort employee list (recursive merge sort — first 20 names A–Z) |
-| 3 | Search employee by name (recursive binary search) |
-| 4 | Add new employee |
-| 5 | Create employee hierarchy binary tree (level-order insertion) |
-| 6 | Display binary tree (level-order, height, node count) |
-| 7 | Exit |
-
-## Project structure (`CA_2`)
-
-| Area | Classes |
+| What | Classes |
 |------|---------|
-| Entry / menu | `Main`, `MenuOption`, `ApplicationController`, `InputValidator` |
-| File I/O | `FileHandler`, `ApplicantRecord`, `EmployeeDataStore` |
+| Start + menu | `Main`, `MenuOption`, `ApplicationController` |
+| File + list | `FileHandler`, `ApplicantRecord`, `EmployeeDataStore` |
 | Algorithms | `RecursiveMergeSort`, `BinarySearch` |
-| Binary tree | `EmployeeBinaryTree`, `TreeNode` |
-| Hierarchy | `Employee`, `Manager`, `Department` + 3 subtypes each |
-| Original kept | `Maintenance` (Employee subtype), BFS tree logic in `EmployeeBinaryTree` |
+| Tree | `EmployeeBinaryTree`, `TreeNode` |
+| OOP (3 parents × 3 subtypes) | `Employee`, `Manager`, `Department` + subclasses |
+| Helpers | `InputValidator`, `OrganizationFactory`, `ManagerType`, `DepartmentType` |
 
-## Git push (use Aksa's account)
-
-When pushing, sign in with the **2025759** GitHub account when the browser/credential prompt appears.
+Test steps: see `docs/DEMO_CHECKLIST.md`
